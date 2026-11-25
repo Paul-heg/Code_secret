@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Vérifications navigateur — API 0.2</title>
+<style>body { font: 16px system-ui; margin: 20px; } iframe { width: 100%; height: 780px; border: 1px solid #aaa; } pre { white-space: pre-wrap; }</style>
+<h1>Vérifications navigateur — API 0.2</h1>
+<p>Ces contrôles automatisés modifient uniquement la partie du cadre ci-dessous.</p>
+<pre id="rapport">En cours…</pre>
+<iframe id="jeu" title="Jeu testé"></iframe>
+<script>
+'use strict';
+(async () => {
+  const frame = document.getElementById('jeu');
+  const rapport = document.getElementById('rapport');
+  const lignes = ['Navigateur : ' + navigator.userAgent];
+  const rouge = Array(4).fill('rouge');
+  const bleu = Array(4).fill('bleu');
+  const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function verifier(condition, nom) {
+    if (!condition) throw new Error(nom);
+    lignes.push('OK — ' + nom);
+  }
+  async function charger(query) {
+    await new Promise(resolve => {
+      frame.onload = resolve;
+      frame.src = '../index.html' + query;
+    });
+    return frame.contentWindow;
+  }
+  function ecran(w, s) {
+    const d = w.document;
+    verifier(d.getElementById('counter').textContent === s.attempts + ' / 10 essais', 'compteur = état API');
+    const essais = [...d.querySelectorAll('#history li')];
+    verifier(essais.length === s.history.length, 'nombre de lignes = historique API');
+    essais.forEach((li, i) => {
+      verifier(egal([...li.querySelectorAll('.color')].map(c => c.textContent), s.history[i].guess), 'couleurs essai ' + (i + 1));
+      verifier(egal([...li.querySelectorAll('.score span')].map(c => parseInt(c.textContent)),
+        [s.history[i].result.wellPlaced, s.history[i].result.misplaced]), 'indices essai ' + (i + 1));
+    });
+    verifier(d.getElementById('submit').disabled === (s.status !== 'playing') &&
+      d.getElementById('controls').disabled === (s.status !== 'playing'), 'disponibilité des commandes');
+  }
+  try {
+    for (const query of ['', '?test=0', '?test=10', '?autre=1']) {
+      const w = await charger(query);
+      verifier(!('codeSecretTest' in w), 'API absente pour ' + (query || 'URL sans paramètre'));
+      verifier(!w.document.getElementById('submit').disabled, 'démarrage automatique hors test');
+    }
+    let w = await charger('?autre=conserve&test=1');
+    let api = w.codeSecretTest;
+    verifier(api?.version === '0.2', 'API exposée avec autre paramètre conservé');
+    verifier(api.getState().status === 'not-started', 'état initial not-started');
+    ecran(w, api.getState());
+    ecran(w, await api.submitGuess(null));
+    let s = await api.startGame({ secret: ['rouge', 'rouge', 'bleu', 'vert'] });
+    ecran(w, s);
+    s = await api.submitGuess(['rouge', 'bleu', 'rouge', 'vert']);
+    ecran(w, s);
+    verifier(egal(s.lastResult, { wellPlaced: 2, misplaced: 2 }), 'indices imposés 2/2 visibles');
+    s = await api.submitGuess(['rouge']);
+    ecran(w, s);
+    verifier(w.document.getElementById('message').textContent === s.lastError.message, 'refus API visible');
+    const avantEtat = JSON.stringify(api.getState());
+    const avantHTML = w.document.body.innerHTML;
+    try { await api.startGame({ secret: null }); throw new Error('rejet absent'); }
+    catch (e) { verifier(e.code === 'invalid-type', 'démarrage invalide rejeté'); }
+    verifier(JSON.stringify(api.getState()) === avantEtat && w.document.body.innerHTML === avantHTML,
+      'démarrage invalide : état et DOM strictement inchangés');
+    const selects = [...w.document.querySelectorAll('select')];
+    ['rouge', 'rouge', 'bleu', 'vert'].forEach((c, i) => {
+      selects[i].value = c;
+      selects[i].dispatchEvent(new w.Event('change'));
+    });
+    w.document.getElementById('guess-form').requestSubmit();
+    verifier(api.getState().status === 'won' && api.getState().attempts === 2, 'saisie UI relue dans API : victoire à 2');
+    ecran(w, api.getState());
+    verifier(w.document.getElementById('message').textContent.includes('Bravo'), 'message de victoire');
+    w.document.getElementById('restart').click();
+    verifier(api.getState().status === 'playing' && api.getState().attempts === 0 &&
+      selects.every(s => s.value === ''), 'bouton nouvelle partie après victoire : partie et sélections vidées');
+    w.document.getElementById('guess-form').requestSubmit();
+    verifier(api.getState().lastError.code === 'invalid-color' && api.getState().attempts === 0,
+      'saisie UI vide : refus sans essai');
+    for (const gagner of [true, false]) {
+      await api.startGame({ secret: rouge });
+      for (let i = 0; i < 9; i++) ecran(w, await api.submitGuess(bleu));
+      ecran(w, await api.submitGuess(['rouge']));
+      s = await api.submitGuess(gagner ? rouge : bleu);
+      ecran(w, s);
+      verifier(s.status === (gagner ? 'won' : 'lost') && s.attempts === 10, 'fin au dixième : ' + s.status);
+      verifier(w.document.getElementById('message').textContent.includes(gagner ? 'Bravo' : 'perdue'), 'message de fin ' + s.status);
+      ecran(w, await api.submitGuess(null));
+      w.document.getElementById('restart').click();
+      ecran(w, api.getState());
+      verifier(api.getState().lastError === null && [...w.document.querySelectorAll('select')].every(s => s.value === ''), 'redémarrage UI après fin');
+    }
+    await api.startGame({ secret: rouge });
+    w = await charger('?test=1');
+    api = w.codeSecretTest;
+    verifier(api.getState().status === 'not-started', 'rechargement sans partie ni secret conservés');
+    await api.startGame({ secret: rouge });
+    // Laisser dix lignes visibles pour le contrôle visuel de lisibilité.
+    for (let i = 0; i < 10; i++) await api.submitGuess(bleu);
+    lignes.push('SUCCÈS — tous les contrôles navigateur sont passés.');
+  } catch (erreur) {
+    lignes.push('ÉCHEC — ' + erreur.stack);
+  }
+  rapport.textContent = lignes.join('\n');
+})();
+</script>
+</html>

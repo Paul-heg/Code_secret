@@ -49,7 +49,7 @@ Dans la version actuelle, les sélections restent affichées après une proposit
 
 ## Contrat des données et des fonctions
 
-Le terme « API » des règles désigne ici l’interface JavaScript interne, sans service réseau. Les six identifiants sont exactement `rouge`, `bleu`, `vert`, `jaune`, `orange`, `violet`, dans cet ordre. Une proposition est un tableau de quatre identifiants, de gauche à droite. Les répétitions sont autorisées ; les noms affichés peuvent commencer par une majuscule, mais les valeurs utilisent les identifiants minuscules.
+L’API JavaScript fonctionne dans le navigateur, sans service réseau. Les six identifiants sont exactement `rouge`, `bleu`, `vert`, `jaune`, `orange`, `violet`, dans cet ordre. Une proposition est un tableau de quatre identifiants, de gauche à droite. Les répétitions sont autorisées ; les noms affichés peuvent commencer par une majuscule, mais les valeurs utilisent les identifiants minuscules.
 
 | Élément actuel | Entrée et résultat |
 | --- | --- |
@@ -74,6 +74,30 @@ Pour refaire le comptage, retirer d’abord les occurrences bien placées, puis 
 - Les sélecteurs et boutons ont un libellé et doivent pouvoir être utilisés au clavier ; les messages doivent pouvoir être annoncés par un lecteur d’écran. La présence de ces éléments dans le code ne remplace pas les tests d’accessibilité.
 
 # Vérifications
+
+## API commune 0.2
+
+L’API demandée suit le [contrat commun 0.2](https://docs.google.com/document/d/1hxqc3QfG0PTknulNIisBvg-0h0W7CjRe6eHC1q_jBYU/edit). Ouvrir `index.html?test=1` expose `window.codeSecretTest` une fois l’interface prête. Dans ce mode uniquement, l’état initial est `not-started` et le bouton « Nouvelle partie » permet aussi de démarrer. Sans `test=1`, l’API n’est pas exposée et le démarrage automatique décrit plus haut est conservé. Aucun secret imposé n’est conservé au rechargement.
+
+`version` vaut `"0.2"`. `getConfig()` et `getState()` sont synchrones. `startGame(options?)` et `submitGuess(guess)` renvoient des promesses à attendre avant l’appel suivant. L’état utilise `status`, `attempts`, `history`, `lastGuess`, `lastResult`, `lastError`, avec les noms et codes d’erreur du contrat. Il ne révèle aucun champ secret ou solution.
+
+```js
+const api = window.codeSecretTest;
+await api.startGame({ secret: ['rouge', 'rouge', 'bleu', 'vert'] });
+const etat = await api.submitGuess(['rouge', 'bleu', 'rouge', 'vert']);
+// etat.lastResult : { wellPlaced: 2, misplaced: 2 }
+```
+
+Choix technique : `creerJeu()` conserve l’unique partie active, créée par le moteur `creerPartie()` ci-dessus. Le formulaire et le bouton de redémarrage utilisent ce même contrôleur ; la façade publique traduit les données du moteur vers le contrat. Les appels mettent l’interface à jour avant de résoudre leur promesse. Les fonctions internes documentées restent disponibles pour les tests existants.
+
+Procédures, version essayée, résultats et limites : [vérifications API 0.2](tests/VERIFICATIONS-API.md). Ce compte rendu du 25 novembre 2026 complète les résultats historiques ci-dessous, sans prétendre valider la version publiée.
+
+```sh
+node --test tests/mastermind.test.cjs
+node --test tests/api.test.cjs
+```
+
+Pour les contrôles automatisés de l’interface, servir le dossier du projet avec un serveur statique local, puis ouvrir `/tests/interface.html`. Attendre « SUCCÈS » en fin de rapport ; toute interruption ou erreur doit être examinée. Le cadre charge le vrai `index.html`, utilise son API et ses commandes, puis compare l’état avec les couleurs, indices, compteur, messages et commandes du DOM. Ce contrôle ne remplace pas les vérifications visuelles, clavier et lecteur d’écran.
 
 ## Relancer les tests de logique
 
@@ -161,8 +185,7 @@ Pour chaque contrôle exécuté, consigner la date, le commit ou l’empreinte d
 - Le rendu et les interactions restent à vérifier sur téléphone physique et dans les autres navigateurs. Une vérification à 320 pixels dans le navigateur intégré ne garantit pas toute la compatibilité mobile.
 - Le fonctionnement hors ligne et la lisibilité d’un historique de dix essais restent à vérifier dans l’interface.
 - L’utilisation au clavier et avec un lecteur d’écran n’a pas été testée.
-- La remise à zéro par « Nouvelle partie » est vérifiée après un essai ; elle reste à vérifier dans l’interface après une victoire et après une défaite.
-- Les messages de victoire et de défaite ainsi que le blocage des commandes en fin de partie restent à vérifier dans l’interface. Le refus d’une proposition vide a été contrôlé.
+- La remise à zéro après victoire et défaite, les messages et le blocage des commandes sont désormais couverts localement par les contrôles automatisés de l’interface API 0.2 ; ils restent à vérifier sur la version publiée. Voir le compte rendu lié plus haut.
 
 ## Questions ouvertes à confirmer avant modification
 
