@@ -12,7 +12,8 @@
 (async () => {
   const frame = document.getElementById('jeu');
   const rapport = document.getElementById('rapport');
-  const lignes = ['Navigateur : ' + navigator.userAgent];
+  const entree = new URLSearchParams(location.search).get('racine') === '1' ? '../' : '../index.html';
+  const lignes = ['Entrée : ' + new URL(entree, location.href).href, 'Navigateur : ' + navigator.userAgent];
   const rouge = Array(4).fill('rouge');
   const bleu = Array(4).fill('bleu');
   const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -23,7 +24,7 @@
   async function charger(query) {
     await new Promise(resolve => {
       frame.onload = resolve;
-      frame.src = '../index.html' + query;
+      frame.src = entree + query;
     });
     return frame.contentWindow;
   }
