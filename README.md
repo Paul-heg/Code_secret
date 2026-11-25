@@ -90,7 +90,7 @@ const etat = await api.submitGuess(['rouge', 'bleu', 'rouge', 'vert']);
 
 Choix technique : `creerJeu()` conserve l’unique partie active, créée par le moteur `creerPartie()` ci-dessus. Le formulaire et le bouton de redémarrage utilisent ce même contrôleur ; la façade publique traduit les données du moteur vers le contrat. Les appels mettent l’interface à jour avant de résoudre leur promesse. Les fonctions internes documentées restent disponibles pour les tests existants.
 
-Procédures, version essayée, résultats et limites : [vérifications API 0.2](tests/VERIFICATIONS-API.md). Ce compte rendu du 25 novembre 2026 complète les résultats historiques ci-dessous, sans prétendre valider la version publiée.
+Procédures, version essayée, résultats et limites : [vérifications API 0.2](tests/VERIFICATIONS-API.md). Ce compte rendu du 25 novembre 2026 complète les résultats historiques ci-dessous et inclut les contrôles réussis sur GitHub Pages, avec et sans `?test=1`, pour `index.html` et pour l’adresse d’accueil.
 
 ```sh
 node --test tests/mastermind.test.cjs
@@ -185,7 +185,7 @@ Pour chaque contrôle exécuté, consigner la date, le commit ou l’empreinte d
 - Le rendu et les interactions restent à vérifier sur téléphone physique et dans les autres navigateurs. Une vérification à 320 pixels dans le navigateur intégré ne garantit pas toute la compatibilité mobile.
 - Le fonctionnement hors ligne et la lisibilité d’un historique de dix essais restent à vérifier dans l’interface.
 - L’utilisation au clavier et avec un lecteur d’écran n’a pas été testée.
-- La remise à zéro après victoire et défaite, les messages et le blocage des commandes sont désormais couverts localement par les contrôles automatisés de l’interface API 0.2 ; ils restent à vérifier sur la version publiée. Voir le compte rendu lié plus haut.
+- La remise à zéro après victoire et défaite, les messages et le blocage des commandes sont couverts par les contrôles automatisés de l’interface API 0.2, en local puis sur GitHub Pages. Voir le compte rendu lié plus haut ; les limites d’accessibilité et de compatibilité ci-dessus restent ouvertes.
 
 ## Questions ouvertes à confirmer avant modification
 

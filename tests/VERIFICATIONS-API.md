@@ -14,7 +14,7 @@ Le mode test démarre sans partie ; « Nouvelle partie » et `startGame` créent
 
 - `index.html` SHA-256 : `71e05d566171c22025c9765d734476035fd92c96e85f02acd99e2d6793221265`.
 - Node.js `v24.22.3`, Windows ; le `node` par défaut de cette machine est un ancien `v6.14.0` de Brackets, qui ne peut pas lancer `node --test`. Utiliser Node.js 24 ou ultérieur (la session utilise celui fourni avec Codex).
-- Interface : navigateur intégré sur Windows, identifié par `Chrome/157.0.0.0`, application servie localement par HTTP. Aucun essai de cette version sur GitHub Pages.
+- Interface lors de la première campagne : navigateur intégré sur Windows, identifié par `Chrome/157.0.0.0`, application servie localement par HTTP. Les essais GitHub Pages effectués ensuite sont consignés ci-dessous.
 
 ## Logique automatisée, sans navigateur
 
@@ -64,9 +64,30 @@ Résultats attendus et obtenus : ouverture à 0 essai ; refus visible à 0 essai
 
 Preuve : [capture à 320 pixels](../preuves/api-02-mobile.jpg). Simulation de petite fenêtre sur ordinateur, aucun téléphone physique utilisé.
 
+## Publication et vérifications GitHub Pages
+
+Publication et contrôles effectués le 25 novembre 2026, dans le navigateur intégré sur Windows (`Chrome/157.0.0.0`). L’application est publiée sur [GitHub Pages](https://paul-heg.github.io/Code_secret/).
+
+Le commit distant [3d06ea4](https://github.com/Paul-heg/Code_secret/commit/3d06ea41de40ec3a05c2145df17b24f1212e699b) contient exactement le même arbre Git que le commit local `f218b76` : `97a2d2332a7b96342f513d74c6815b39eb7063d1`. Les identifiants de commits diffèrent car la publication utilise le connecteur GitHub et conserve l’historique distant. [Déploiement terminé avec succès](https://github.com/Paul-heg/Code_secret/actions/runs/45595417265).
+
+Un complément de procédure permet de tester aussi l’adresse d’accueil : `tests/interface.html?racine=1` utilise `../` au lieu de `../index.html`. Ce changement concerne uniquement le banc de vérification, sans modifier le jeu ni son moteur. Il est publié dans [0f29c32](https://github.com/Paul-heg/Code_secret/commit/0f29c3214dccbb0e084609dc781a5cefa567afac), avec [déploiement réussi](https://github.com/Paul-heg/Code_secret/actions/runs/45595798321). L’empreinte SHA-256 de `index.html` reste celle indiquée plus haut. Les 26 tests de logique ont également été relancés : 26 réussites, 0 échec, code de sortie 0, Node.js `v24.22.3`.
+
+| Adresse et contrôle | Résultat attendu | Résultat obtenu |
+| --- | --- | --- |
+| [Banc publié, entrée index.html](https://paul-heg.github.io/Code_secret/tests/interface.html) | Tous les contrôles précédemment exécutés en local réussissent sur Pages | 425 assertions réussies, aucun échec |
+| [Banc publié, entrée accueil](https://paul-heg.github.io/Code_secret/tests/interface.html?racine=1) | Mêmes résultats pour `/Code_secret/` et ses paramètres | 425 assertions réussies, aucun échec |
+| `/Code_secret/?test=1` | Objet `window.codeSecretTest` version `0.2`, quatre méthodes, état initial `not-started`, appels utilisables | Conforme : le banc teste l’exposition, démarre la partie, propose des couleurs et compare l’état API au DOM ; ouverture directe également observée avec commandes initialement désactivées |
+| `/Code_secret/` sans paramètre | Aucune propriété `codeSecretTest` ; jeu normal démarré | Conforme : absence vérifiée par le code du banc exécuté dans la page, commandes actives |
+| Autres paramètres | API absente avec `test=0`, `test=10` ou un autre paramètre seul ; présente avec `autre=conserve&test=1` | Conforme |
+| Appels métier et rendu | Code imposé 2/2, refus, saisie par formulaire, fins au dixième, redémarrage et absence de persistance | Conforme sur les deux entrées, avec comparaison des couleurs, indices, compteur et commandes après les opérations |
+
+Procédure reproductible : ouvrir chacun des deux bancs publiés ci-dessus et attendre `SUCCÈS — tous les contrôles navigateur sont passés.` Le rapport de l’entrée accueil commence par `Entrée : https://paul-heg.github.io/Code_secret/`. Le banc recharge le jeu dans son cadre et ne dépend d’aucune partie manuelle préalable. Ces contrôles sont des tests d’interface automatisés par le DOM, distincts des tests de logique Node.js et de l’accessibilité manuelle.
+
+Preuves conservées : [rapport index.html](../preuves/api-02-github-pages-index.txt), [rapport accueil](../preuves/api-02-github-pages-racine.txt), [capture de l’accueil en mode test](../preuves/api-02-github-pages.jpg). La capture illustre l’état initial visible ; les rapports exécutés dans les pages vérifient l’objet JavaScript et les appels.
+
 ## Limites et questions ouvertes
 
-- Version publiée : non déployée et non testée ; après publication, rejouer les contrôles sur `/Code_secret/tests/interface.html`, puis vérifier directement `/Code_secret/?test=1` dans un contexte neuf et l’absence de l’API sans paramètre. Les chemins du test sont relatifs pour conserver le préfixe du dépôt.
+- La version publiée est désormais vérifiée comme indiqué ci-dessus. Les contrôles utilisent de nouveaux chargements du cadre ; ils ne comprennent pas une suppression explicite des caches ou un profil navigateur entièrement neuf. Aucun problème de version périmée n’a été constaté.
 - Clavier, lecteur d’écran, téléphone physique, autres navigateurs, utilisation hors ligne : non testés dans cette session.
 - Les dix lignes et leurs indices sont contrôlés dans le DOM ; leur lisibilité visuelle complète après défilement reste à vérifier, notamment sur téléphone.
 - Les appels concurrents ne sont pas exigés par le contrat et ne sont pas testés.

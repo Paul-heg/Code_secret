@@ -1,0 +1,427 @@
+Navigateur : Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36
+OK — API absente pour URL sans paramètre
+OK — démarrage automatique hors test
+OK — API absente pour ?test=0
+OK — démarrage automatique hors test
+OK — API absente pour ?test=10
+OK — démarrage automatique hors test
+OK — API absente pour ?autre=1
+OK — démarrage automatique hors test
+OK — API exposée avec autre paramètre conservé
+OK — état initial not-started
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — disponibilité des commandes
+OK — indices imposés 2/2 visibles
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — disponibilité des commandes
+OK — refus API visible
+OK — démarrage invalide rejeté
+OK — démarrage invalide : état et DOM strictement inchangés
+OK — saisie UI relue dans API : victoire à 2
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — disponibilité des commandes
+OK — message de victoire
+OK — bouton nouvelle partie après victoire : partie et sélections vidées
+OK — saisie UI vide : refus sans essai
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — couleurs essai 10
+OK — indices essai 10
+OK — disponibilité des commandes
+OK — fin au dixième : won
+OK — message de fin won
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — couleurs essai 10
+OK — indices essai 10
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — disponibilité des commandes
+OK — redémarrage UI après fin
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — couleurs essai 10
+OK — indices essai 10
+OK — disponibilité des commandes
+OK — fin au dixième : lost
+OK — message de fin lost
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — couleurs essai 1
+OK — indices essai 1
+OK — couleurs essai 2
+OK — indices essai 2
+OK — couleurs essai 3
+OK — indices essai 3
+OK — couleurs essai 4
+OK — indices essai 4
+OK — couleurs essai 5
+OK — indices essai 5
+OK — couleurs essai 6
+OK — indices essai 6
+OK — couleurs essai 7
+OK — indices essai 7
+OK — couleurs essai 8
+OK — indices essai 8
+OK — couleurs essai 9
+OK — indices essai 9
+OK — couleurs essai 10
+OK — indices essai 10
+OK — disponibilité des commandes
+OK — compteur = état API
+OK — nombre de lignes = historique API
+OK — disponibilité des commandes
+OK — redémarrage UI après fin
+OK — rechargement sans partie ni secret conservés
+SUCCÈS — tous les contrôles navigateur sont passés.
