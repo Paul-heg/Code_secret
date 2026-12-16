@@ -226,6 +226,10 @@ Version locale essayée le 16 décembre 2026 sur Windows. Empreinte SHA-256 de `
 | Banc d’interface, Chrome `158.0.8127.108` | Validation incomplète bloquée et aide visible. La solution remplace la saisie après la dixième proposition incorrecte et disparaît au redémarrage. La victoire au dixième essai est annoncée. | 441 assertions réussies pour chacune des deux entrées locales du banc. Le code rouge, bleu, rouge, vert a été vérifié par ses positions, ses teintes et ses noms. |
 | Disposition, Chrome `158.0.8127.108` | Quatre pions alignés de gauche à droite, chaque nom sous le pion correspondant, sans débordement horizontal. | Conforme à 1 100 et 320 pixels pour le code orange, violet, jaune, vert. Le redémarrage rétablit la saisie et remet le compteur à zéro. |
 
+## Test du jeu d’un camarade
+
+En testant le jeu d’un camarade, j’ai constaté que les accords grammaticaux ne s’adaptaient pas au nombre affiché.
+
 # Limites
 
 ## Comportements encore incertains ou non testés
