@@ -80,6 +80,9 @@
     const formulaire = w.document.getElementById('guess-form');
     const message = w.document.getElementById('message');
     const masque = w.document.getElementById('secret-placeholder');
+    const controles = w.document.getElementById('controls');
+    const solution = w.document.getElementById('solution');
+    const pionsSolution = () => [...solution.querySelectorAll('#solution-slots > li')];
     const aideVisible = () => w.document.getElementById('submit-help').textContent === aide &&
       w.document.getElementById('submit-help').getClientRects().length > 0;
     verifier(aideVisible(), 'aide visible après un refus API');
@@ -107,21 +110,32 @@
       await api.startGame({ secret });
       for (let i = 0; i < 9; i++) ecran(w, await api.submitGuess(bleu));
       ecran(w, await api.submitGuess(['rouge']));
-      verifier(!masque.hidden && !message.textContent.includes('Solution :'), 'solution cachée après neuf essais');
+      verifier(!masque.hidden && !controles.hidden && solution.hidden && pionsSolution().length === 0, 'solution cachée après neuf essais');
       (gagner ? secret : bleu).forEach((couleur, i) => saisir(w, selects[i], couleur));
       submit.click();
       s = api.getState();
       ecran(w, s);
       verifier(s.status === (gagner ? 'won' : 'lost') && s.attempts === 10, 'fin au dixième : ' + s.status);
       verifier(w.document.getElementById('message').textContent.includes(gagner ? 'Bravo' : 'perdue'), 'message de fin ' + s.status);
-      verifier(masque.hidden === !gagner && (gagner ? !message.textContent.includes('Solution :')
-        : message.textContent.includes('Solution : ' + secret.join(', ') + '.')), 'solution affichée dans l’ordre uniquement en cas de défaite');
+      verifier(masque.hidden === !gagner && controles.hidden === !gagner && solution.hidden === gagner,
+        'la solution remplace la saisie uniquement en cas de défaite');
+      if (!gagner) {
+        const cases = pionsSolution();
+        verifier(egal(cases.map(c => c.querySelector('.solution-position').textContent),
+          ['Position 1', 'Position 2', 'Position 3', 'Position 4']), 'quatre positions numérotées dans l’ordre');
+        verifier(egal(cases.map(c => c.querySelector('.solution-name').textContent),
+          ['Rouge', 'Bleu', 'Rouge', 'Vert']), 'noms des couleurs de la solution dans l’ordre');
+        verifier(egal(cases.map(c => w.getComputedStyle(c.querySelector('.peg')).backgroundColor),
+          ['rgb(206, 65, 71)', 'rgb(55, 120, 194)', 'rgb(206, 65, 71)', 'rgb(51, 131, 92)']),
+          'teintes des pions de la solution dans l’ordre, répétition comprise');
+      }
       verifier(aideVisible() && !('solution' in s) && !('secret' in s), 'aide visible en fin de partie et solution absente de l’état API');
       ecran(w, await api.submitGuess(null));
       w.document.getElementById('restart').click();
       ecran(w, api.getState());
       verifier(api.getState().lastError === null && [...w.document.querySelectorAll('select')].every(s => s.value === ''), 'redémarrage UI après fin');
-      verifier(!masque.hidden && !message.textContent.includes('Solution :') && aideVisible(), 'nouvelle partie : solution effacée et aide visible');
+      verifier(!masque.hidden && !controles.hidden && solution.hidden && pionsSolution().length === 0 && aideVisible(),
+        'nouvelle partie : solution effacée, saisie restaurée et aide visible');
     }
     await api.startGame({ secret: rouge });
     w = await charger('?test=1');

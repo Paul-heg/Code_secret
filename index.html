@@ -33,6 +33,11 @@
     .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .slot { display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 14px 8px; background: #f6f5ee; border-radius: 14px; }
     .slot label { font-size: .8rem; color: #52665f; }
+    #solution { margin: 24px 0; }
+    #solution-title { margin: 0 0 14px; font-size: 1rem; font-weight: 650; }
+    .slots.solution-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; }
+    .solution-slots .slot { padding-inline: 4px; font-size: .8rem; }
+    .solution-position { color: #52665f; }
     .peg { display: inline-block; flex-shrink: 0; width: 30px; height: 30px; background: var(--peg, #e1e5dc); border: 1px solid #0003; border-radius: 50%; }
     .slot .peg { width: 38px; height: 38px; }
     select { width: 100%; border: 1px solid #c2cbbd; border-radius: 8px; padding: 9px 5px; color: #203a36; background: #fffefa; }
@@ -98,6 +103,10 @@
           <legend>Votre proposition, de gauche à droite</legend>
           <div class="slots" id="slots"></div>
         </fieldset>
+        <section id="solution" aria-labelledby="solution-title" hidden>
+          <h3 id="solution-title">La solution, de gauche à droite</h3>
+          <ol class="slots solution-slots" id="solution-slots"></ol>
+        </section>
         <div class="submit-row">
           <button type="submit" class="primary" id="submit" aria-describedby="submit-help" disabled>Valider la proposition</button>
           <p id="submit-help">Une proposition doit être complète pour être validée.</p>
@@ -265,6 +274,27 @@
         $('submit').disabled = $('controls').disabled || !propositionComplete();
       }
 
+      function afficherSolution(solution) {
+        $('secret-placeholder').hidden = solution !== null;
+        $('controls').hidden = solution !== null;
+        $('solution').hidden = solution === null;
+        $('solution-slots').replaceChildren();
+        if (!solution) return;
+
+        for (const [i, couleur] of solution.entries()) {
+          const slot = document.createElement('li');
+          slot.className = 'slot';
+          const position = document.createElement('span');
+          position.className = 'solution-position';
+          position.textContent = 'Position ' + (i + 1);
+          const nom = document.createElement('span');
+          nom.className = 'solution-name';
+          nom.textContent = couleur.charAt(0).toUpperCase() + couleur.slice(1);
+          slot.append(position, pion(couleur), nom);
+          $('solution-slots').append(slot);
+        }
+      }
+
       for (let i = 0; i < 4; i++) {
         const slot = document.createElement('div');
         slot.className = 'slot';
@@ -324,10 +354,10 @@
         $('controls').disabled = etat !== 'en-cours';
         actualiserValidation();
         const solution = jeu.lireSolution();
-        $('secret-placeholder').hidden = solution !== null;
+        afficherSolution(solution);
         $('message').className = '';
         if (etat === 'victoire') $('message').textContent = 'Bravo ! Code trouvé en ' + historique.length + ' essai' + (historique.length > 1 ? 's' : '') + '.';
-        else if (solution) $('message').textContent = 'Partie perdue : les dix essais sont épuisés. Solution : ' + solution.join(', ') + '.';
+        else if (solution) $('message').textContent = 'Partie perdue. Les dix essais sont épuisés.';
         else if (historique.length) {
           const dernier = historique[historique.length - 1];
           $('message').textContent = dernier.bienPlacees + ' bien placée(s), ' + dernier.malPlacees + ' mal placée(s). À vous de jouer.';
