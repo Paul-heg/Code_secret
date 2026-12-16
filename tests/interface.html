@@ -16,6 +16,8 @@
   const lignes = ['Entrée : ' + new URL(entree, location.href).href, 'Navigateur : ' + navigator.userAgent];
   const rouge = Array(4).fill('rouge');
   const bleu = Array(4).fill('bleu');
+  const secret = ['rouge', 'bleu', 'rouge', 'vert'];
+  const aide = 'Une proposition doit être complète pour être validée.';
   const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function verifier(condition, nom) {
     if (!condition) throw new Error(nom);
@@ -38,14 +40,20 @@
       verifier(egal([...li.querySelectorAll('.score span')].map(c => parseInt(c.textContent)),
         [s.history[i].result.wellPlaced, s.history[i].result.misplaced]), 'indices essai ' + (i + 1));
     });
-    verifier(d.getElementById('submit').disabled === (s.status !== 'playing') &&
+    const complete = [...d.querySelectorAll('#slots select')].every(select => select.value !== '');
+    verifier(d.getElementById('submit').disabled === (s.status !== 'playing' || !complete) &&
       d.getElementById('controls').disabled === (s.status !== 'playing'), 'disponibilité des commandes');
+  }
+  function saisir(w, select, couleur) {
+    select.value = couleur;
+    select.dispatchEvent(new w.Event('change'));
   }
   try {
     for (const query of ['', '?test=0', '?test=10', '?autre=1']) {
       const w = await charger(query);
       verifier(!('codeSecretTest' in w), 'API absente pour ' + (query || 'URL sans paramètre'));
-      verifier(!w.document.getElementById('submit').disabled, 'démarrage automatique hors test');
+      verifier(!w.document.getElementById('controls').disabled && w.document.getElementById('submit').disabled,
+        'démarrage automatique hors test avec validation désactivée');
     }
     let w = await charger('?autre=conserve&test=1');
     let api = w.codeSecretTest;
@@ -68,32 +76,52 @@
     verifier(JSON.stringify(api.getState()) === avantEtat && w.document.body.innerHTML === avantHTML,
       'démarrage invalide : état et DOM strictement inchangés');
     const selects = [...w.document.querySelectorAll('select')];
-    ['rouge', 'rouge', 'bleu', 'vert'].forEach((c, i) => {
-      selects[i].value = c;
-      selects[i].dispatchEvent(new w.Event('change'));
-    });
-    w.document.getElementById('guess-form').requestSubmit();
+    const submit = w.document.getElementById('submit');
+    const formulaire = w.document.getElementById('guess-form');
+    const message = w.document.getElementById('message');
+    const masque = w.document.getElementById('secret-placeholder');
+    const aideVisible = () => w.document.getElementById('submit-help').textContent === aide &&
+      w.document.getElementById('submit-help').getClientRects().length > 0;
+    verifier(aideVisible(), 'aide visible après un refus API');
+    ['rouge', 'rouge', 'bleu'].forEach((c, i) => saisir(w, selects[i], c));
+    verifier(submit.disabled && aideVisible(), 'bouton désactivé avec trois couleurs et aide visible');
+    submit.click();
+    formulaire.requestSubmit();
+    verifier(egal(api.getState(), JSON.parse(avantEtat)), 'proposition incomplète sans effet sur la partie');
+    saisir(w, selects[3], 'vert');
+    verifier(!submit.disabled && aideVisible(), 'bouton activé avec quatre couleurs et aide visible');
+    saisir(w, selects[1], '');
+    verifier(submit.disabled && aideVisible(), 'bouton de nouveau désactivé après effacement');
+    saisir(w, selects[1], 'rouge');
+    submit.click();
     verifier(api.getState().status === 'won' && api.getState().attempts === 2, 'saisie UI relue dans API : victoire à 2');
     ecran(w, api.getState());
     verifier(w.document.getElementById('message').textContent.includes('Bravo'), 'message de victoire');
     w.document.getElementById('restart').click();
     verifier(api.getState().status === 'playing' && api.getState().attempts === 0 &&
       selects.every(s => s.value === ''), 'bouton nouvelle partie après victoire : partie et sélections vidées');
-    w.document.getElementById('guess-form').requestSubmit();
-    verifier(api.getState().lastError.code === 'invalid-color' && api.getState().attempts === 0,
-      'saisie UI vide : refus sans essai');
+    formulaire.requestSubmit();
+    verifier(submit.disabled && api.getState().lastError === null && api.getState().attempts === 0 && aideVisible(),
+      'saisie vide : validation bloquée et aide visible après redémarrage');
     for (const gagner of [true, false]) {
-      await api.startGame({ secret: rouge });
+      await api.startGame({ secret });
       for (let i = 0; i < 9; i++) ecran(w, await api.submitGuess(bleu));
       ecran(w, await api.submitGuess(['rouge']));
-      s = await api.submitGuess(gagner ? rouge : bleu);
+      verifier(!masque.hidden && !message.textContent.includes('Solution :'), 'solution cachée après neuf essais');
+      (gagner ? secret : bleu).forEach((couleur, i) => saisir(w, selects[i], couleur));
+      submit.click();
+      s = api.getState();
       ecran(w, s);
       verifier(s.status === (gagner ? 'won' : 'lost') && s.attempts === 10, 'fin au dixième : ' + s.status);
       verifier(w.document.getElementById('message').textContent.includes(gagner ? 'Bravo' : 'perdue'), 'message de fin ' + s.status);
+      verifier(masque.hidden === !gagner && (gagner ? !message.textContent.includes('Solution :')
+        : message.textContent.includes('Solution : ' + secret.join(', ') + '.')), 'solution affichée dans l’ordre uniquement en cas de défaite');
+      verifier(aideVisible() && !('solution' in s) && !('secret' in s), 'aide visible en fin de partie et solution absente de l’état API');
       ecran(w, await api.submitGuess(null));
       w.document.getElementById('restart').click();
       ecran(w, api.getState());
       verifier(api.getState().lastError === null && [...w.document.querySelectorAll('select')].every(s => s.value === ''), 'redémarrage UI après fin');
+      verifier(!masque.hidden && !message.textContent.includes('Solution :') && aideVisible(), 'nouvelle partie : solution effacée et aide visible');
     }
     await api.startGame({ secret: rouge });
     w = await charger('?test=1');

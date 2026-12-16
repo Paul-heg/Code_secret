@@ -8,10 +8,10 @@
 - Cette variante pédagogique s’inspire du [Mastermind](https://instructions.hasbro.com/fr-fr/instruction/mastermind-board-game-for-families-and-kids-the-classic-code-cracking-game-family-gifts-family-games). Pour le projet, les règles ci-dessous font foi ; elles ne reprennent pas toutes les variantes commerciales.
 - La palette est commune : rouge, bleu, vert, jaune, orange, violet. Ce sont aussi les six identifiants exacts de l’API, en minuscules, dans cet ordre. Au début, l’application choisit au hasard quatre de ces couleurs, avec répétitions possibles. Cette combinaison reste fixe et cachée.
 - La personne dispose de dix essais. Chaque proposition comporte quatre couleurs ordonnées de gauche à droite, modifiables avant validation.
-- Une proposition incomplète ou contenant une couleur non autorisée est refusée avec une explication, sans consommer d’essai ni modifier l’historique.
+- Le bouton de validation est désactivé tant que les quatre positions ne contiennent pas chacune une couleur autorisée. Le texte « Une proposition doit être complète pour être validée. » reste visible à côté du bouton. Le moteur refuse les propositions incomplètes ou contenant une couleur non autorisée, avec une explication et sans consommer d’essai ni modifier l’historique.
 - Chaque proposition valide consomme un essai. La proposition et ses indices restent consultables jusqu’à la nouvelle partie.
 - L’indice donne deux nombres : couleurs bien placées et couleurs présentes mais mal placées. Comptez d’abord les bien placées, puis les mal placées parmi les occurrences restantes. Chaque occurrence du secret et de la proposition compte au maximum une fois. Les indices ne désignent pas les positions concernées.
-- Quatre couleurs bien placées donnent la victoire, même au dixième essai. Après dix propositions sans victoire, la partie est perdue.
+- Quatre couleurs bien placées donnent la victoire, même au dixième essai. Après dix propositions sans victoire, la partie est perdue et les quatre couleurs de la solution s’affichent dans l’ordre.
 - Après victoire ou défaite, les propositions ne changent plus la partie. « Nouvelle partie » choisit un code et remet à zéro les essais, l’historique et les indices.
 
 # Choix
@@ -39,13 +39,13 @@ Le fichier `index.html` regroupe la structure HTML, les styles CSS, le calcul de
 | --- | --- |
 | Ouverture | Tirer quatre couleurs avec répétitions possibles, cacher le code et afficher quatre positions à compléter, un compteur à 0 sur 10 et un historique vide. |
 | Saisie | Permettre de choisir et de modifier séparément chacune des quatre positions avant validation. |
-| Proposition refusée | Expliquer le problème ; conserver le code, les essais déjà joués et l’historique. |
+| Proposition incomplète | Désactiver la validation et laisser l’explication visible ; conserver les essais déjà joués et l’historique. |
 | Proposition acceptée | Ajouter exactement un essai avec les quatre couleurs ordonnées et les deux nombres d’indices ; mettre à jour le compteur. |
 | Victoire | Annoncer la victoire dès que les quatre couleurs sont bien placées, y compris au dixième essai ; conserver l’historique et bloquer les propositions suivantes. |
-| Défaite | Annoncer la défaite après dix propositions sans victoire ; conserver l’historique et bloquer les propositions suivantes. |
-| Nouvelle partie | Tirer un code, vider les sélections, les essais, l’historique et les indices, puis permettre de jouer. Le nouveau tirage peut produire le même code que le précédent. |
+| Défaite | Annoncer la défaite après dix propositions sans victoire et afficher la solution dans l’ordre ; conserver l’historique et bloquer les propositions suivantes. |
+| Nouvelle partie | Tirer un code, masquer la solution, vider les sélections, les essais, l’historique et les indices, puis permettre de jouer. Le nouveau tirage peut produire le même code que le précédent. |
 
-Dans la version actuelle, les sélections restent affichées après une proposition valide et le code n’est pas révélé en fin de partie. Ces choix d’interface ne constituent pas des règles supplémentaires.
+Dans la version actuelle, les sélections restent affichées après une proposition valide. En cas de défaite, le message de fin contient la solution sous forme de noms de couleurs.
 
 ## Contrat des données et des fonctions
 
@@ -54,11 +54,12 @@ L’API JavaScript fonctionne dans le navigateur, sans service réseau. Les six 
 | Élément actuel | Entrée et résultat |
 | --- | --- |
 | `calculerIndices(secret, proposition)` | Reçoit deux tableaux valides de quatre couleurs ; retourne `{ bienPlacees, malPlacees }`. Les deux nombres sont des entiers entre 0 et 4 et leur somme ne dépasse pas 4. La validation des entrées relève de `proposer()`. |
-| `creerPartie()` | Tire un code avec `Math.random()` et retourne les méthodes `proposer` et `consulter`. Le code reste fixe dans cette partie et n’est pas retourné par ces méthodes. |
+| `creerPartie()` | Tire un code avec `Math.random()` et retourne les méthodes `proposer`, `consulter` et `lireSolution`. Le code reste fixe dans cette partie. |
 | `creerPartie(secret)` | Accepte un tableau valide de quatre couleurs pour rendre les tests déterministes. Ce paramètre est un point d’entrée de test ; l’interface du jeu ne le fournit pas. Son invalidité n’est pas prise en charge. |
 | `proposer(proposition)` acceptée | Consomme un essai et retourne `{ etat, historique }`, après calcul des indices et mise à jour de l’état. |
 | `proposer(proposition)` refusée | Retourne `{ erreur }`, où `erreur` est un texte explicatif non vide ; ne modifie aucune donnée de partie. Vérifie d’abord si la partie est terminée, puis si la proposition est complète, puis si les couleurs sont autorisées. |
 | `consulter()` | Retourne `{ etat, historique }`, avec des copies des propositions pour empêcher qu’une modification du résultat altère la partie. |
+| `lireSolution()` | Méthode interne qui retourne une copie du code en cas de défaite, et `null` dans les autres cas. |
 | `etat` | Vaut exactement `en-cours`, `victoire` ou `defaite`. La victoire est évaluée avant la défaite au dixième essai. |
 | `historique` | Tableau dans l’ordre chronologique. Chaque entrée contient `{ proposition, bienPlacees, malPlacees }`. Sa longueur est le nombre d’essais consommés. |
 
@@ -70,7 +71,8 @@ Pour refaire le comptage, retirer d’abord les occurrences bien placées, puis 
 - Chaque couleur est identifiable par son nom, sans dépendre uniquement de son apparence.
 - Les indices donnent seulement les deux nombres globaux et ne marquent pas les positions concernées.
 - Toutes les propositions validées et leurs indices restent consultables jusqu’à la nouvelle partie.
-- Les refus et les fins de partie sont expliqués par un message visible ; le compteur reflète uniquement les propositions acceptées.
+- Le bouton de validation s’active lorsque les quatre positions sont remplies et se désactive si une couleur est effacée. L’aide reste visible pendant la saisie et après la fin de la partie.
+- Le compteur reflète uniquement les propositions acceptées. Un message annonce la fin de partie et affiche la solution dans l’ordre en cas de défaite. Une nouvelle partie efface la solution affichée.
 - Les sélecteurs et boutons ont un libellé et doivent pouvoir être utilisés au clavier ; les messages doivent pouvoir être annoncés par un lecteur d’écran. La présence de ces éléments dans le code ne remplace pas les tests d’accessibilité.
 
 # Vérifications
@@ -113,7 +115,7 @@ Si la structure du fichier HTML ou les noms des fonctions changent, adapter le c
 
 ## Résultats des tests de logique
 
-Dernière exécution après la correction d’affichage, le 20 novembre 2026, avec Node.js `v24.22.1` : 10 tests réussis, 0 échec, code de sortie 0. Empreinte SHA-256 de `index.html` essayé : `b111d7e69e9b0a257faf13def541ef01f17ee6a6952afb0f1682e9f35264b01e`. La logique n’a pas changé ; la modification porte sur la disposition des sélecteurs aux petites largeurs.
+Exécution du 20 novembre 2026 après la correction des noms de couleurs tronqués, avec Node.js `v24.22.1` : 10 tests réussis, 0 échec, code de sortie 0. Empreinte SHA-256 de `index.html` essayé : `b111d7e69e9b0a257faf13def541ef01f17ee6a6952afb0f1682e9f35264b01e`.
 
 Exécution antérieure au correctif, avec Node.js `v24.22.1` : également 10 tests réussis, 0 échec. Empreinte SHA-256 : `4b09466e1a0cf5a7bf5603d3f12df80e111948edc2ca02a4474381560db4c370`. Ces résultats montrent que les tests de logique seuls ne détectaient pas le défaut d’affichage.
 
@@ -163,6 +165,31 @@ Contrôles exécutés le 20 novembre 2026 sur GitHub Pages, dans le navigateur i
 | `ebc9c11` | Cliquer sur « Nouvelle partie » après cet essai. | Vider les sélections, l’historique et les indices, remettre le compteur à 0 et permettre de jouer. | Conforme. |
 | `65bc234` | À 320 × 740 pixels, choisir `orange, violet, rouge, jaune` après correction. | Lire les quatre noms et conserver les quatre positions sans débordement horizontal. | Conforme : deux colonnes, quatre noms entiers et aucune largeur dépassant celle de la fenêtre. |
 
+## Compte rendu mobile à compléter
+
+Préparation du compte rendu le 25 novembre 2026, à partir des informations fournies par la personne qui réalise l’essai sur son téléphone. Aucun accès à son écran n’est utilisé.
+
+| Information | Valeur connue |
+| --- | --- |
+| Appareil annoncé | Samsung E54, selon le nom fourni par la personne qui teste. |
+| Navigateur annoncé | Samsung Browser ; numéro de version non communiqué. |
+| Adresse fournie pour l’essai | https://paul-heg.github.io/Code_secret/ (sans `?test=1`, jeu normal). |
+| Version publiée de référence | Commit [`9cf2909`](https://github.com/Paul-heg/Code_secret/commit/9cf2909dba51c527f10e4857e8b814db88c30aaf), dont le déploiement a réussi. Il reste à confirmer que cette version a effectivement été chargée sur le téléphone ; ce n’est pas encore une identification de la version réellement testée. |
+| Version réellement testée et date de l’essai | À confirmer par la personne qui teste ; ne pas les déduire du seul lien fourni. |
+
+Les attentes suivantes reprennent les critères existants. Les actions effectivement réalisées et les observations sur le téléphone n’ont pas encore été communiquées : aucun de ces contrôles n’est donc déclaré réussi.
+
+| Contrôle à consigner | Résultat attendu | Résultat observé sur le téléphone |
+| --- | --- | --- |
+| Ouverture et lisibilité | Quatre positions identifiables, noms des couleurs et boutons lisibles, compteur à 0 et historique vide à l’ouverture. | Non communiqué. |
+| Choix et modification des couleurs | Chaque position peut être modifiée au toucher ; seule la sélection finale est validée. | Non communiqué. |
+| Validation d’une proposition complète | Un seul essai ajouté ; proposition et deux nombres d’indices visibles ; compteur augmenté de 1. | Non communiqué. |
+| Proposition incomplète | Bouton désactivé, aide visible, compteur et historique inchangés. | Non communiqué. |
+| Consultation de l’historique | Propositions et indices conservés et lisibles après plusieurs essais. | Non communiqué. |
+| Nouvelle partie | Sélections et historique vidés, compteur remis à 0, commandes utilisables. | Non communiqué. |
+
+Le test annoncé sur smartphone ne remplace pas les vérifications restantes : ses résultats seront intégrés une fois rapportés. Les essais de logique et les contrôles sur ordinateur documentés ailleurs ne prouvent pas le comportement de Samsung Browser sur cet appareil.
+
 ## Contrôles manuels à poursuivre
 
 Ces contrôles constituent une procédure ; ils ne sont pas déclarés réussis tant qu’une exécution n’a pas été consignée.
@@ -170,24 +197,33 @@ Ces contrôles constituent une procédure ; ils ne sont pas déclarés réussis 
 | Contrôle | Manipulation et résultat attendu |
 | --- | --- |
 | Ouverture et présentation | Ouvrir `index.html` sans connexion Internet, sur ordinateur puis sur mobile. Vérifier que les textes et commandes sont lisibles, que les quatre positions sont visibles et que l’historique reste consultable après plusieurs essais. |
-| Saisie et refus | Soumettre une proposition incomplète : un message explique le refus, le compteur et l’historique ne changent pas. Choisir ensuite quatre couleurs et en modifier une avant validation : seule la proposition finale est enregistrée. |
-| Fin de partie | Sur une copie de test, fournir un secret connu à `creerPartie(secret)` dans l’initialisation de l’interface. Vérifier une victoire, une victoire au dixième essai et une défaite ; vérifier les messages, les commandes désactivées et l’historique conservé. Ne pas livrer cette modification du tirage. |
-| Nouvelle partie | Après plusieurs essais, puis après chacune des deux fins de partie, cliquer sur « Nouvelle partie » : sélections vides, compteur à 0, historique et indices effacés, commandes utilisables. |
+| Saisie | Vérifier que le bouton est désactivé avec zéro ou trois couleurs, sans changement du compteur ni de l’historique. Remplir la quatrième position, puis effacer une couleur pour vérifier que le bouton se désactive à nouveau. Remplir, modifier une couleur et valider. Vérifier que seule la proposition finale est enregistrée et que l’aide reste visible tout au long de la saisie. |
+| Fin de partie | Ouvrir `index.html?test=1` et démarrer avec un secret connu via `await window.codeSecretTest.startGame({ secret: ['rouge', 'bleu', 'rouge', 'vert'] })` dans la console. Jouer neuf fois quatre jaunes et vérifier que le code reste caché. Valider une dixième proposition incorrecte et vérifier que la solution s’affiche dans l’ordre, que l’historique est conservé et que la validation est bloquée. Refaire le scénario avec le code exact au dixième essai et vérifier l’annonce de victoire. |
+| Nouvelle partie | Après plusieurs essais, puis après chacune des deux fins de partie, cliquer sur « Nouvelle partie » : sélections vides, compteur à 0, historique, indices et solution effacés, sélecteurs utilisables, bouton de validation désactivé et aide toujours visible. |
 | Clavier | Parcourir les commandes avec Tab et Maj+Tab, modifier chaque sélecteur et activer les boutons au clavier. Vérifier que le focus est visible et qu’aucune commande n’est inaccessible. |
 | Lecteur d’écran | Vérifier l’annonce des positions, des noms de couleurs, des boutons, des indices de chaque essai et des messages de refus ou de fin de partie. |
 
 Pour chaque contrôle exécuté, consigner la date, le commit ou l’empreinte du fichier essayé, le navigateur et sa version, l’appareil, les éventuels outils d’assistance, le résultat attendu et le résultat obtenu. Un résultat non testé ou différent de l’attendu reste visible dans « Limites ».
+
+## Vérifications de la validation et de la révélation
+
+Version locale essayée le 2 décembre 2026 sur un ordinateur Windows. Empreinte SHA-256 de `index.html` : `9b6c4e1ffbbf955c222b5477461ac24165eb38f054390724837caf12703e031f`.
+
+| Vérification | Résultat attendu | Résultat obtenu |
+| --- | --- | --- |
+| Logique du jeu et API, Node.js `v24.22.3` | 10 tests de jeu et 16 tests d’API réussis, notamment le refus sans essai, les deux issues au dixième essai et la stabilité du contrat API. | 26 réussites, aucun échec, code de sortie 0. |
+| Banc d’interface, Chrome `158.0.8127.37` | Validation bloquée à vide ou après effacement, aide persistante, solution cachée après neuf essais, affichée dans l’ordre uniquement après défaite, puis effacée au redémarrage. | 438 assertions réussies pour chacune des deux entrées locales du banc, aucun échec. |
+| Clavier et ouverture hors ligne, Chrome `158.0.8127.37` | Pouvoir ouvrir le fichier local hors ligne, parcourir les sélecteurs au clavier avec un focus visible, modifier puis valider une proposition et redémarrer. | Hors ligne simulé dans Chrome : Tab, Maj+Tab, flèches et Entrée ont permis le parcours et la validation. La proposition modifiée a été enregistrée et le redémarrage a remis le compteur à zéro. |
+| Disposition, Chrome `158.0.8127.37` | Aide à côté du bouton sur ordinateur et juste sous celui-ci en fenêtre étroite. Solution et dix essais affichés sans débordement horizontal. | Conforme d’après les mesures dans Chrome à 1 100 et 320 pixels de large. |
 
 # Limites
 
 ## Comportements encore incertains ou non testés
 
 - Le rendu et les interactions restent à vérifier sur téléphone physique et dans les autres navigateurs. Une vérification à 320 pixels dans le navigateur intégré ne garantit pas toute la compatibilité mobile.
-- Le fonctionnement hors ligne et la lisibilité d’un historique de dix essais restent à vérifier dans l’interface.
-- L’utilisation au clavier et avec un lecteur d’écran n’a pas été testée.
+- La présentation de l’historique a été contrôlée par des mesures de disposition dans Chrome. La lisibilité sur téléphone physique et l’utilisation avec un lecteur d’écran restent à vérifier.
 - La remise à zéro après victoire et défaite, les messages et le blocage des commandes sont couverts par les contrôles automatisés de l’interface API 0.2, en local puis sur GitHub Pages. Voir le compte rendu lié plus haut ; les limites d’accessibilité et de compatibilité ci-dessus restent ouvertes.
 
 ## Questions ouvertes à confirmer avant modification
 
-- Faut-il révéler le code à la fin d’une partie ? La version actuelle le garde caché ; les règles ne précisent pas une révélation finale.
 - Quels navigateurs, versions et appareils doivent être officiellement pris en charge ? La compatibilité reste à établir par les contrôles manuels.

@@ -11,4 +11,5 @@
 - Pour chaque comportement modifié, exécuter les vérifications correspondantes et indiquer la version testée, les résultats attendus et les résultats obtenus.
 - Distinguer les tests de logique des tests d’interface ; ne déclarer vérifié que ce qui a réellement été testé.
 - Conserver des procédures de test reproductibles et mettre à jour la documentation concernée. Pour la logique actuelle, exécuter `node --test tests/mastermind.test.cjs` ; pour l’interface, suivre les contrôles manuels du README et consigner les résultats.
+- Lors d’un changement de la validation ou de la fin de partie, vérifier dans le navigateur le blocage de la validation incomplète, la visibilité permanente de l’aide, la révélation de la solution à la dixième proposition incorrecte et son effacement au redémarrage. Vérifier aussi la victoire au dixième essai et le contrat de l’API commune avec `node --test tests/api.test.cjs`.
 - Avant chaque commit, vérifier que seuls les fichiers liés à la demande ont changé et ne pas inclure de modifications étrangères à cette demande.

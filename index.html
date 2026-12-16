@@ -26,6 +26,7 @@
     .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     .counter { font-size: .85rem; background: #edf0e7; padding: 8px 12px; border-radius: 30px; white-space: nowrap; }
     .secret { display: flex; gap: 9px; margin-top: 22px; }
+    .secret[hidden] { display: none; }
     .secret span { display: grid; place-items: center; width: 38px; height: 38px; border: 1px dashed #a4afa1; border-radius: 50%; color: #667b6c; }
     fieldset { border: 0; margin: 24px 0; padding: 0; min-width: 0; }
     legend { font-weight: 650; margin-bottom: 14px; }
@@ -36,7 +37,9 @@
     .slot .peg { width: 38px; height: 38px; }
     select { width: 100%; border: 1px solid #c2cbbd; border-radius: 8px; padding: 9px 5px; color: #203a36; background: #fffefa; }
     .submit-row { display: flex; gap: 18px; align-items: center; }
+    #submit-help { margin: 0; color: #52665f; font-size: .9rem; }
     #message { margin: 0; font-size: .95rem; }
+    #message:not(:empty) { margin-top: 12px; }
     #message.error { color: #a32222; }
     .help { color: #52665f; font-size: .9rem; margin: 18px 0 0; }
     .empty { color: #52665f; padding: 20px 0 0; margin-bottom: 0; }
@@ -87,7 +90,7 @@
         <h2 id="play-title">À vous de décoder</h2>
         <span class="counter" id="counter">0 / 10 essais</span>
       </div>
-      <div class="secret" aria-label="Le code de quatre couleurs est caché">
+      <div class="secret" id="secret-placeholder" aria-label="Le code de quatre couleurs est caché">
         <span aria-hidden="true">?</span><span aria-hidden="true">?</span><span aria-hidden="true">?</span><span aria-hidden="true">?</span>
       </div>
       <form id="guess-form" novalidate>
@@ -96,9 +99,10 @@
           <div class="slots" id="slots"></div>
         </fieldset>
         <div class="submit-row">
-          <button type="submit" class="primary" id="submit">Valider la proposition</button>
-          <p id="message" role="status" aria-live="polite" aria-atomic="true">Choisissez vos quatre couleurs.</p>
+          <button type="submit" class="primary" id="submit" aria-describedby="submit-help" disabled>Valider la proposition</button>
+          <p id="submit-help">Une proposition doit être complète pour être validée.</p>
         </div>
+        <p id="message" role="status" aria-live="polite" aria-atomic="true"></p>
       </form>
       <p class="help">Une couleur peut apparaître plusieurs fois dans le code.</p>
     </section>
@@ -113,7 +117,7 @@
       <summary>Comment jouer ?</summary>
       <p>Le code contient quatre couleurs parmi rouge, bleu, vert, jaune, orange et violet, avec répétitions possibles. Il reste fixe et caché pendant la partie. Choisissez quatre couleurs, puis validez votre proposition. Vous pouvez les modifier avant de valider.</p>
       <p>Les indices donnent le nombre de couleurs bien placées et de couleurs présentes mais mal placées, sans révéler leurs positions. On compte d’abord les bien placées, puis les occurrences restantes : chaque occurrence compte au maximum une fois.</p>
-      <p>Une proposition incomplète ou non autorisée est refusée sans utiliser d’essai. Trouvez les quatre positions en dix essais pour gagner, y compris au dernier essai. Après dix propositions sans victoire, la partie est perdue. Après la fin, les propositions sont bloquées. « Nouvelle partie » choisit un code et efface les essais et les indices.</p>
+      <p>La validation est disponible une fois les quatre couleurs choisies. Trouvez les quatre positions en dix essais pour gagner, y compris au dernier essai. Après dix propositions sans victoire, la partie est perdue et la solution s’affiche. Après la fin, les propositions sont bloquées. « Nouvelle partie » choisit un code et efface les essais et les indices.</p>
     </details>
   </main>
   <script>
@@ -165,7 +169,7 @@
         else if (historique.length === 10) etat = 'defaite';
         return consulter();
       }
-      return { proposer, consulter };
+      return { proposer, consulter, lireSolution: () => etat === 'defaite' ? [...code] : null };
     }
 
     // Contrôleur commun : une seule partie, calculée par le moteur ci-dessus.
@@ -222,6 +226,7 @@
       }
       return {
         demarrer, proposer, getState,
+        lireSolution: () => partie?.lireSolution() ?? null,
         api: Object.freeze({
           version: '0.2',
           getConfig: () => ({ apiVersion: '0.2', rulesVersion: 'code-couleurs-1.0', secretLength: 4,
@@ -239,7 +244,6 @@
       const jeu = creerJeu(reinitialiser => {
         if (reinitialiser) selects.forEach(select => {
           select.value = '';
-          select.removeAttribute('aria-invalid');
           select.dispatchEvent(new Event('change'));
         });
         afficher();
@@ -251,6 +255,14 @@
         element.setAttribute('aria-hidden', 'true');
         if (couleur) element.style.setProperty('--peg', TEINTES[couleur]);
         return element;
+      }
+
+      function propositionComplete() {
+        return selects.every(select => PALETTE.includes(select.value));
+      }
+
+      function actualiserValidation() {
+        $('submit').disabled = $('controls').disabled || !propositionComplete();
       }
 
       for (let i = 0; i < 4; i++) {
@@ -267,7 +279,7 @@
         PALETTE.forEach(c => select.add(new Option(c.charAt(0).toUpperCase() + c.slice(1), c)));
         select.addEventListener('change', () => {
           apercu.style.setProperty('--peg', TEINTES[select.value] || '#e1e5dc');
-          select.removeAttribute('aria-invalid');
+          actualiserValidation();
         });
         slot.append(label, apercu, select);
         $('slots').append(slot);
@@ -309,16 +321,17 @@
           ligne.append(numero, couleurs, score);
           $('history').append(ligne);
         }
-        const fini = etat !== 'en-cours';
-        $('controls').disabled = fini;
-        $('submit').disabled = fini;
+        $('controls').disabled = etat !== 'en-cours';
+        actualiserValidation();
+        const solution = jeu.lireSolution();
+        $('secret-placeholder').hidden = solution !== null;
         $('message').className = '';
         if (etat === 'victoire') $('message').textContent = 'Bravo ! Code trouvé en ' + historique.length + ' essai' + (historique.length > 1 ? 's' : '') + '.';
-        else if (etat === 'defaite') $('message').textContent = 'Partie perdue : les dix essais sont épuisés.';
+        else if (solution) $('message').textContent = 'Partie perdue : les dix essais sont épuisés. Solution : ' + solution.join(', ') + '.';
         else if (historique.length) {
           const dernier = historique[historique.length - 1];
           $('message').textContent = dernier.bienPlacees + ' bien placée(s), ' + dernier.malPlacees + ' mal placée(s). À vous de jouer.';
-        } else $('message').textContent = state.status === 'not-started' ? 'Lancez une nouvelle partie.' : 'Choisissez vos quatre couleurs.';
+        } else $('message').textContent = state.status === 'not-started' ? 'Lancez une nouvelle partie.' : '';
         if (state.status === 'playing' && state.lastError) {
           $('message').className = 'error';
           $('message').textContent = state.lastError.message;
@@ -327,15 +340,8 @@
 
       $('guess-form').addEventListener('submit', event => {
         event.preventDefault();
-        const resultat = jeu.proposer(selects.map(select => select.value));
-        if (resultat.lastError) {
-          selects.forEach(select => {
-            if (!PALETTE.includes(select.value)) select.setAttribute('aria-invalid', 'true');
-          });
-          const invalide = selects.find(select => !PALETTE.includes(select.value));
-          if (invalide) invalide.focus();
-          return;
-        }
+        if ($('controls').disabled || !propositionComplete()) return;
+        jeu.proposer(selects.map(select => select.value));
       });
 
       $('restart').addEventListener('click', () => {

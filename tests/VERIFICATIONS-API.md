@@ -8,7 +8,7 @@ Avant : moteur de calcul des indices, palette et règles communes, historique pr
 
 Plan suivi : conserver le moteur ; ajouter un contrôleur de partie commun aux commandes et à l’API ; tester la logique et l’intégration, puis documenter les limites. Le moteur interne et ses contrats historiques sont conservés. Aucun serveur applicatif ni dépendance externe n’est ajouté au jeu.
 
-Le mode test démarre sans partie ; « Nouvelle partie » et `startGame` créent ensuite la même partie active. En mode normal, le démarrage reste automatique. Le code secret reste caché, y compris après une défaite.
+Dans la version essayée le 25 novembre 2026, le mode test démarre sans partie ; « Nouvelle partie » et `startGame` créent ensuite la même partie active. En mode normal, le démarrage est automatique. Cette version garde le code secret caché, y compris après une défaite. Pour le comportement actuel de l’interface, voir les [règles et vérifications du README](../README.md).
 
 ## Version et environnement
 
@@ -92,4 +92,4 @@ Preuves conservées : [rapport index.html](../preuves/api-02-github-pages-index.
 - Les dix lignes et leurs indices sont contrôlés dans le DOM ; leur lisibilité visuelle complète après défilement reste à vérifier, notamment sur téléphone.
 - Les appels concurrents ne sont pas exigés par le contrat et ne sont pas testés.
 - Le contrat ne détaille pas les objets d’options sans prototype : choix technique actuel, ils sont acceptés comme objets de données, avec uniquement la clé propre `secret` facultative. Les instances de classes et les autres types sont refusés. Ce choix ne constitue pas une exigence supplémentaire du jeu.
-- Le contrat interdit une révélation indépendante du secret par l’API ; l’interface conserve son comportement existant sans révélation finale.
+- Le contrat interdit une révélation indépendante du secret par l’API. La version essayée dans ce compte rendu ne révèle pas non plus la solution dans l’interface.
