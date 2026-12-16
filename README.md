@@ -50,6 +50,24 @@ J’ai testé le jeu sur un Samsung E54. Le jeu fonctionne, les couleurs s’aff
 
 **Résultat observé** — les quatre pions avaient les couleurs et les libellés attendus, dans le bon ordre, aux deux largeurs testées. Les dix essais sont restés dans l’historique avant le redémarrage. Celui-ci a rétabli la saisie et remis le compteur à zéro.
 
+## Vérifier le lien entre l’API et le jeu publié
+
+**Essai du 16 décembre 2026** sur [GitHub Pages en mode test](https://paul-heg.github.io/Code_secret/?test=1), version [`d663707`](https://github.com/Paul-heg/Code_secret/commit/d66370709d2e18ce9c33533276400351d549d6bf).
+
+1. Dans la console du navigateur, démarrez la partie avec un code connu et envoyez une proposition via l’API 0.2.
+
+   ```js
+   const api = window.codeSecretTest;
+   await api.startGame({ secret: ['rouge', 'rouge', 'bleu', 'vert'] });
+   await api.submitGuess(['rouge', 'bleu', 'rouge', 'vert']);
+   ```
+
+   **Attendu et obtenu à l’écran** — la proposition apparaît dans l’historique avec 2 couleurs bien placées, 2 mal placées et un compteur de 1 essai.
+
+2. Sans recharger la page, sélectionnez quatre jaunes dans l’interface, validez, puis lancez `api.getState()` dans la console.
+
+   **Attendu et obtenu dans l’état de l’API** — le compteur passe à 2 essais et la première entrée reste dans l’historique. La deuxième contient les quatre jaunes, avec 0 couleur bien placée et 0 mal placée.
+
 ## Limites
 
 - L’essai sur Samsung E54 confirme le fonctionnement général, l’affichage des couleurs et la lisibilité des libellés. La date de cet essai et les versions exactes du jeu et du navigateur restent à préciser.
