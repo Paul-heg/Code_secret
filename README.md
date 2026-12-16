@@ -165,30 +165,11 @@ Contrôles exécutés le 20 novembre 2026 sur GitHub Pages, dans le navigateur i
 | `ebc9c11` | Cliquer sur « Nouvelle partie » après cet essai. | Vider les sélections, l’historique et les indices, remettre le compteur à 0 et permettre de jouer. | Conforme. |
 | `65bc234` | À 320 × 740 pixels, choisir `orange, violet, rouge, jaune` après correction. | Lire les quatre noms et conserver les quatre positions sans débordement horizontal. | Conforme : deux colonnes, quatre noms entiers et aucune largeur dépassant celle de la fenêtre. |
 
-## Compte rendu mobile à compléter
+## Essai sur un smartphone physique
 
-Préparation du compte rendu le 25 novembre 2026, à partir des informations fournies par la personne qui réalise l’essai sur son téléphone. Aucun accès à son écran n’est utilisé.
+J’ai testé le jeu sur un Samsung E54. Le jeu fonctionne, les couleurs s’affichent correctement et les libellés sont lisibles. Par manque de place, les quatre positions de la proposition s’affichent sur deux lignes de deux. J’ai choisi de conserver cette disposition pour que les zones de sélection restent assez grandes et faciles à utiliser au toucher.
 
-| Information | Valeur connue |
-| --- | --- |
-| Appareil annoncé | Samsung E54, selon le nom fourni par la personne qui teste. |
-| Navigateur annoncé | Samsung Browser ; numéro de version non communiqué. |
-| Adresse fournie pour l’essai | https://paul-heg.github.io/Code_secret/ (sans `?test=1`, jeu normal). |
-| Version publiée de référence | Commit [`9cf2909`](https://github.com/Paul-heg/Code_secret/commit/9cf2909dba51c527f10e4857e8b814db88c30aaf), dont le déploiement a réussi. Il reste à confirmer que cette version a effectivement été chargée sur le téléphone ; ce n’est pas encore une identification de la version réellement testée. |
-| Version réellement testée et date de l’essai | À confirmer par la personne qui teste ; ne pas les déduire du seul lien fourni. |
-
-Les attentes suivantes reprennent les critères existants. Les actions effectivement réalisées et les observations sur le téléphone n’ont pas encore été communiquées : aucun de ces contrôles n’est donc déclaré réussi.
-
-| Contrôle à consigner | Résultat attendu | Résultat observé sur le téléphone |
-| --- | --- | --- |
-| Ouverture et lisibilité | Quatre positions identifiables, noms des couleurs et boutons lisibles, compteur à 0 et historique vide à l’ouverture. | Non communiqué. |
-| Choix et modification des couleurs | Chaque position peut être modifiée au toucher ; seule la sélection finale est validée. | Non communiqué. |
-| Validation d’une proposition complète | Un seul essai ajouté ; proposition et deux nombres d’indices visibles ; compteur augmenté de 1. | Non communiqué. |
-| Proposition incomplète | Bouton désactivé, aide visible, compteur et historique inchangés. | Non communiqué. |
-| Consultation de l’historique | Propositions et indices conservés et lisibles après plusieurs essais. | Non communiqué. |
-| Nouvelle partie | Sélections et historique vidés, compteur remis à 0, commandes utilisables. | Non communiqué. |
-
-Le test annoncé sur smartphone ne remplace pas les vérifications restantes : ses résultats seront intégrés une fois rapportés. Les essais de logique et les contrôles sur ordinateur documentés ailleurs ne prouvent pas le comportement de Samsung Browser sur cet appareil.
+Le navigateur indiqué est Samsung Browser. La date de l’essai et les versions du navigateur et du jeu restent à préciser.
 
 ## Contrôles manuels à poursuivre
 
@@ -234,8 +215,8 @@ En testant le jeu d’un camarade, j’ai constaté que les accords grammaticaux
 
 ## Comportements encore incertains ou non testés
 
-- Le rendu et les interactions restent à vérifier sur téléphone physique et dans les autres navigateurs. Une vérification à 320 pixels dans le navigateur intégré ne garantit pas toute la compatibilité mobile.
-- La présentation de l’historique a été contrôlée par des mesures de disposition dans Chrome. La lisibilité sur téléphone physique et l’utilisation avec un lecteur d’écran restent à vérifier.
+- Le jeu a été testé sur un Samsung E54, avec des couleurs correctement affichées et des libellés lisibles. La compatibilité avec d’autres téléphones et navigateurs, l’accès tactile à chaque commande et l’utilisation avec un lecteur d’écran restent à vérifier.
+- La présentation de l’historique a été contrôlée par des mesures de disposition dans Chrome sur ordinateur. Sa lisibilité sur téléphone reste à vérifier.
 - La remise à zéro après victoire et défaite, les messages et le blocage des commandes sont couverts par les contrôles automatisés de l’interface API 0.2, en local puis sur GitHub Pages. Voir le compte rendu lié plus haut ; les limites d’accessibilité et de compatibilité ci-dessus restent ouvertes.
 
 ## Questions ouvertes à confirmer avant modification
